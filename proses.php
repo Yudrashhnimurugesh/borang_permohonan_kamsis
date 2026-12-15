@@ -11,161 +11,139 @@ $conn = mysqli_connect(
 );
 
 if (!$conn) {
-    die("Database connection failed: " .
-        mysqli_connect_error());
+    die("Database connection failed: " . mysqli_connect_error());
 }
 
+// Check form submission
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-// Get form data
-$nama = trim($_POST['nama'] ?? '');
-$email = trim($_POST['email'] ?? '');
-$tujuan = trim($_POST['tujuan'] ?? '');
+    // Get form data
+    $nama = trim($_POST['nama'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $tujuan = trim($_POST['tujuan'] ?? '');
+    $sumber = $_POST['sumber'] ?? '';
 
-$sumber = $_POST['sumber'] ?? '';
+    // Store errors
+    $errors = [];
 
-
-// Create error array
-$errors = [];
-
-
-// Validate nama
-if ($nama == "") {
-    $errors['nama'] = "Sila masukkan nama anda.";
-}
-
-
-// Validate email
-if ($email == "") {
-
-    $errors['email'] = "Sila masukkan email anda.";
-
-} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
-    $errors['email'] = "Format email tidak sah.";
-
-}
-
-
-// Validate tujuan
-if ($tujuan == "") {
-    $errors['tujuan'] = "Sila masukkan tujuan permohonan.";
-}
-
-
-// If validation fails
-if (!empty($errors)) {
-
-    $_SESSION['errors'] = $errors;
-
-    $_SESSION['old'] = [
-        'nama' => $nama,
-        'email' => $email,
-        'tujuan' => $tujuan
-    ];
-
-    $_SESSION['message'] =
-        "Sila betulkan maklumat yang tidak sah.";
-
-    mysqli_close($conn);
-
-    $allowedSources = ['session', 'cookies', 'mysql'];
-
-    if (!in_array($sumber, $allowedSources)) {
-        $sumber = '';
+    // Validate name
+    if (empty($nama)) {
+        $errors['nama'] = "Sila masukkan nama anda.";
     }
 
-    header("Location: index.php?sumber=" .
-        urlencode($sumber));
-    exit();
+    // Validate email
+    if (empty($email)) {
+        $errors['email'] = "Sila masukkan email anda.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = "Format email tidak sah.";
+    }
 
-}
+    // Validate purpose
+    if (empty($tujuan)) {
+        $errors['tujuan'] = "Sila masukkan tujuan permohonan.";
+    }
 
+    // If validation fails
+    if (!empty($errors)) {
 
-// Check existing record
-$check = mysqli_query(
-    $conn,
-    "SELECT id FROM permohonan WHERE id = 1"
-);
+        $_SESSION['errors'] = $errors;
 
-if (!$check) {
-    die("Database error: " . mysqli_error($conn));
-}
+        $_SESSION['old'] = [
+            'nama' => $nama,
+            'email' => $email,
+            'tujuan' => $tujuan
+        ];
 
+        $_SESSION['message'] = "Sila semak semula maklumat anda.";
 
-// INSERT if first time
-if (mysqli_num_rows($check) == 0) {
+        mysqli_close($conn);
 
-    $sql = "INSERT INTO permohonan
-            (id, nama, email, tujuan)
-            VALUES (1, ?, ?, ?)";
+        header("Location: index.php?sumber=" . urlencode($sumber));
+        exit();
+    }
 
-} else {
+    // Check whether record already exists
+    $check = mysqli_query(
+        $conn,
+        "SELECT id FROM permohonan WHERE id = 1"
+    );
 
-    // UPDATE if record already exists
-    $sql = "UPDATE permohonan
-            SET nama = ?, email = ?, tujuan = ?
-            WHERE id = 1";
+    if (mysqli_num_rows($check) == 0) {
 
-}
+        // First submission: INSERT
+        $stmt = mysqli_prepare(
+            $conn,
+            "INSERT INTO permohonan (id, nama, email, tujuan)
+             VALUES (1, ?, ?, ?)"
+        );
 
+    } else {
 
-// Prepare SQL
-$stmt = mysqli_prepare($conn, $sql);
+        // Next submission: UPDATE
+        $stmt = mysqli_prepare(
+            $conn,
+            "UPDATE permohonan
+             SET nama = ?, email = ?, tujuan = ?
+             WHERE id = 1"
+        );
+    }
 
-if (!$stmt) {
-    die("SQL preparation failed: " . mysqli_error($conn));
-}
+    mysqli_stmt_bind_param(
+        $stmt,
+        "sss",
+        $nama,
+        $email,
+        $tujuan
+    );
 
+    // Save data
+    if (mysqli_stmt_execute($stmt)) {
 
-// Bind parameters
-mysqli_stmt_bind_param(
-    $stmt,
-    "sss",
-    $nama,
-    $email,
-    $tujuan
-);
+        // Save data in SESSION
+        $_SESSION['permohonan'] = [
+            'nama' => $nama,
+            'email' => $email,
+            'tujuan' => $tujuan
+        ];
 
+        // Save data in COOKIES for 5 minutes
+        setcookie(
+            'permohonan_nama',
+            $nama,
+            time() + (5 * 60),
+            '/'
+        );
 
-// Execute SQL
-if (mysqli_stmt_execute($stmt)) {
+        setcookie(
+            'permohonan_email',
+            $email,
+            time() + (5 * 60),
+            '/'
+        );
 
-    // Store data in Session
-    $_SESSION['permohonan'] = [
-        'nama' => $nama,
-        'email' => $email,
-        'tujuan' => $tujuan
-    ];
+        setcookie(
+            'permohonan_tujuan',
+            $tujuan,
+            time() + (5 * 60),
+            '/'
+        );
 
+        $_SESSION['message'] = "Maklumat berjaya disimpan!";
 
-    // Store Cookies for 1 hour
-    $expiry = time() + 3600;
+    } else {
 
-    setcookie("permohonan_nama", $nama, $expiry, "/");
-    setcookie("permohonan_email", $email, $expiry, "/");
-    setcookie("permohonan_tujuan", $tujuan, $expiry, "/");
+        $_SESSION['message'] = "Ralat: Maklumat gagal disimpan.";
 
-
-    $_SESSION['message'] =
-        "Maklumat berjaya disimpan!";
+    }
 
     mysqli_stmt_close($stmt);
     mysqli_close($conn);
 
     header("Location: index.php?sumber=mysql");
     exit();
-
-} else {
-
-    $_SESSION['message'] =
-        "Gagal menyimpan maklumat!";
-
-    mysqli_stmt_close($stmt);
-    mysqli_close($conn);
-
-    header("Location: index.php");
-    exit();
-
 }
 
+mysqli_close($conn);
+header("Location: index.php");
+exit();
 ?>

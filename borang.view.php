@@ -3,15 +3,26 @@
 
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
     <title>Borang Permohonan Kamsis</title>
 
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+    <style>
+        .required {
+            color: red;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
 </head>
 
 <body class="bg-light">
@@ -19,7 +30,6 @@
 <div class="container mt-5">
 
     <div class="row justify-content-center">
-
         <div class="col-md-7">
 
             <div class="card shadow p-4">
@@ -29,7 +39,7 @@
                 </h2>
 
 
-                <!-- THREE BUTTONS AT THE TOP -->
+                <!-- THREE BUTTONS -->
 
                 <div class="d-flex gap-2 mb-4">
 
@@ -54,56 +64,85 @@
                 <!-- Display message -->
 
                 <?php if ($message != "") { ?>
-
-                    <div class="alert alert-<?php echo $alertType; ?>">
+                    <div class="alert alert-info">
                         <?php echo htmlspecialchars($message); ?>
                     </div>
-
                 <?php } ?>
 
 
-                <!-- APPLICATION FORM -->
-
                 <form action="proses.php" method="POST">
+
+                    <input type="hidden"
+                           name="sumber"
+                           value="<?php echo htmlspecialchars($sumber); ?>">
+
+
+                    <!-- NAMA -->
 
                     <div class="mb-3">
 
-                        <label class="form-label">Nama</label>
+                        <label class="form-label">
+                            Nama <span class="required">*</span>
+                        </label>
 
                         <input type="text"
                                name="nama"
                                class="form-control"
                                placeholder="Masukkan nama anda"
-                               value="<?php echo htmlspecialchars($data['nama']); ?>"
-                               required>
+                               value="<?php echo htmlspecialchars($data['nama']); ?>">
+
+                        <?php if (isset($errors['nama'])) { ?>
+                            <div class="error">
+                                <?php echo $errors['nama']; ?>
+                            </div>
+                        <?php } ?>
 
                     </div>
 
 
+                    <!-- EMAIL -->
+
                     <div class="mb-3">
 
-                        <label class="form-label">Email</label>
+                        <label class="form-label">
+                            Email <span class="required">*</span>
+                        </label>
 
-                        <input type="email"
+                        <input type="text"
                                name="email"
                                class="form-control"
                                placeholder="Masukkan email anda"
-                               value="<?php echo htmlspecialchars($data['email']); ?>"
-                               required>
+                               value="<?php echo htmlspecialchars($data['email']); ?>">
+
+                        <?php if (isset($errors['email'])) { ?>
+                            <div class="error">
+                                <?php echo $errors['email']; ?>
+                            </div>
+                        <?php } ?>
 
                     </div>
 
 
+                    <!-- TUJUAN -->
+
                     <div class="mb-3">
 
-                        <label class="form-label">Tujuan Permohonan</label>
+                        <label class="form-label">
+                            Tujuan Permohonan
+                            <span class="required">*</span>
+                        </label>
 
                         <input type="text"
                                name="tujuan"
                                class="form-control"
                                placeholder="Masukkan tujuan permohonan"
-                               value="<?php echo htmlspecialchars($data['tujuan']); ?>"
-                               required>
+                               value="<?php echo htmlspecialchars($data['tujuan']); ?>">
+
+                        <?php if (isset($errors['tujuan'])) { ?>
+                            <div class="error">
+                                <?php echo $errors['tujuan']; ?>
+                            </div>
+                        <?php } ?>
 
                     </div>
 
@@ -113,9 +152,7 @@
                     <button type="submit"
                             name="submit"
                             class="btn btn-primary w-100">
-
                         Simpan
-
                     </button>
 
                 </form>
@@ -123,7 +160,6 @@
             </div>
 
         </div>
-
     </div>
 
 </div>

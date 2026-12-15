@@ -68,6 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         "SELECT id FROM permohonan WHERE id = 1"
     );
 
+    if (!$check) {
+        die("Database query failed: " . mysqli_error($conn));
+    }
+
     if (mysqli_num_rows($check) == 0) {
 
         // First submission: INSERT
@@ -86,6 +90,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
              SET nama = ?, email = ?, tujuan = ?
              WHERE id = 1"
         );
+    }
+
+    if (!$stmt) {
+        die("Prepare failed: " . mysqli_error($conn));
     }
 
     mysqli_stmt_bind_param(
@@ -107,26 +115,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         ];
 
         // Save data in COOKIES for 5 minutes
-        setcookie(
-            'permohonan_nama',
-            $nama,
-            time() + (5 * 60),
-            '/'
-        );
-
-        setcookie(
-            'permohonan_email',
-            $email,
-            time() + (5 * 60),
-            '/'
-        );
-
-        setcookie(
-            'permohonan_tujuan',
-            $tujuan,
-            time() + (5 * 60),
-            '/'
-        );
+        setcookie('permohonan_nama', $nama, time() + 300, '/');
+        setcookie('permohonan_email', $email, time() + 300, '/');
+        setcookie('permohonan_tujuan', $tujuan, time() + 300, '/');
 
         $_SESSION['message'] = "Maklumat berjaya disimpan!";
 

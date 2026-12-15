@@ -77,8 +77,7 @@
                             <input type="text"
                                    name="nama"
                                    class="form-control"
-                                   value="<?= htmlspecialchars($data['nama'] ?? '') ?>"
-                                   required>
+                                   value="<?= htmlspecialchars($data['nama'] ?? '') ?>">
 
                             <?php if (isset($errors['nama'])) : ?>
                                 <div class="text-danger small mt-1">
@@ -99,8 +98,7 @@
                             <input type="text"
                                    name="email"
                                    class="form-control"
-                                   value="<?= htmlspecialchars($data['email'] ?? '') ?>"
-                                   required>
+                                   value="<?= htmlspecialchars($data['email'] ?? '') ?>">
 
                             <?php if (isset($errors['email'])) : ?>
                                 <div class="text-danger small mt-1">
@@ -120,8 +118,7 @@
 
                             <textarea name="tujuan"
                                       class="form-control"
-                                      rows="4"
-                                      required><?= htmlspecialchars($data['tujuan'] ?? '') ?></textarea>
+                                      rows="4"><?= htmlspecialchars($data['tujuan'] ?? '') ?></textarea>
 
                             <?php if (isset($errors['tujuan'])) : ?>
                                 <div class="text-danger small mt-1">
